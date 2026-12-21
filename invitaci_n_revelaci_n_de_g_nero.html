@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Será Niño o Niña? — Revelación de Género</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka, Quicksand & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F6EFE6',
+            creamDark: '#EFE5D8',
+            coffee: '#7A4F2B',
+            coffeeDark: '#4A3728',
+            sand: '#C8AD90',
+            caramel: '#C89463',
+            babyBlue: '#6BA8B8',
+            babyPink: '#D98AA8',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'Quicksand', 'sans-serif'],
+            body: ['Nunito', 'Quicksand', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #F6EFE6;
+      --bg-cream-2: #EFE5D8;
+      --coffee: #7A4F2B;
+      --coffee-dark: #4A3728;
+      --sand: #C8AD90;
+      --caramel: #C89463;
+      --blue: #6BA8B8;
+      --pink: #D98AA8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--coffee-dark);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.75) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(239, 229, 216, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 25% 75%, rgba(200, 173, 144, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 80% 85%, rgba(255, 252, 247, 0.8) 0%, transparent 45%),
+        linear-gradient(180deg, #F6EFE6 0%, #EFE5D8 50%, #F6EFE6 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Flotación suave para nubes y estrellitas */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-10px) translateX(6px); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(8px) translateX(-6px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.12) rotate(10deg); }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .animate-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+    .animate-float-reverse { animation: floatReverse 7s ease-in-out infinite; }
+    .animate-twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+    .animate-sway { animation: sway 4.5s ease-in-out infinite; transform-origin: center bottom; }
+    .animate-pulse-soft { animation: pulseSoft 2.8s ease-in-out infinite; }
+
+    /* Pantalla de bienvenida (sobre/cortina) */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 35%, #FFFBF5 0%, #F6EFE6 48%, #EADCCB 100%);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s ease;
+    }
+    #intro-overlay.opened {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Canvas de confeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Tarjetas con textura cálida */
+    .soft-card {
+      background: rgba(255, 252, 247, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(200, 173, 144, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(74, 55, 40, 0.14);
+    }
+
+    /* Texto con contorno suave tipo sticker */
+    .sticker-text {
+      text-shadow:
+        -2px -2px 0 #FFFDF9,
+         2px -2px 0 #FFFDF9,
+        -2px  2px 0 #FFFDF9,
+         2px  2px 0 #FFFDF9,
+         0px  4px 10px rgba(74, 55, 40, 0.12);
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-sand/40 selection:text-coffeeDark">
+
+  <!-- Canvas para lluvia de confeti / estrellitas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Fondo decorativo flotante (nubes y estrellitas) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <!-- Nube superior derecha -->
+    <svg class="absolute top-6 -right-12 w-48 sm:w-64 opacity-80 animate-float-slow" viewBox="0 0 220 110" fill="none">
+      <path d="M40 95C20 95 6 82 6 65C6 50 18 38 33 37C39 18 57 6 79 6C104 6 125 22 130 43C135 41 141 40 147 40C170 40 188 55 190 74C204 75 214 84 214 95H40Z" fill="#FFFDF8" stroke="#E2D5C5" stroke-width="2"/>
+    </svg>
+    <!-- Nube media izquierda -->
+    <svg class="absolute top-1/3 -left-14 w-44 sm:w-60 opacity-75 animate-float-reverse" viewBox="0 0 220 110" fill="none">
+      <path d="M35 95C16 95 4 82 4 66C4 51 16 39 31 38C38 19 56 8 78 8C103 8 124 23 129 44C135 41 141 40 148 40C171 40 190 56 191 75C204 76 215 84 215 95H35Z" fill="#FBF6EE" stroke="#E2D5C5" stroke-width="2"/>
+    </svg>
+    <!-- Nube inferior derecha -->
+    <svg class="absolute bottom-10 -right-10 w-52 sm:w-68 opacity-75 animate-float-slow" viewBox="0 0 220 110" fill="none">
+      <path d="M40 95C20 95 6 82 6 65C6 50 18 38 33 37C39 18 57 6 79 6C104 6 125 22 130 43C135 41 141 40 147 40C170 40 188 55 190 74C204 75 214 84 214 95H40Z" fill="#FFFDF8" stroke="#E2D5C5" stroke-width="2"/>
+    </svg>
+
+    <!-- Estrellitas flotantes -->
+    <svg class="absolute top-14 left-6 w-7 h-7 animate-twinkle" viewBox="0 0 24 24" fill="#D9C3A3">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/>
+    </svg>
+    <svg class="absolute top-32 right-10 w-5 h-5 animate-twinkle" style="animation-delay: 0.9s" viewBox="0 0 24 24" fill="#C89463" opacity="0.65">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/>
+    </svg>
+    <svg class="absolute top-[55%] right-6 w-6 h-6 animate-twinkle" style="animation-delay: 1.5s" viewBox="0 0 24 24" fill="#D9C3A3">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/>
+    </svg>
+    <svg class="absolute bottom-28 left-8 w-6 h-6 animate-twinkle" style="animation-delay: 0.4s" viewBox="0 0 24 24" fill="#C8AD90">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/>
+    </svg>
+  </div>
+
+  <!-- 1. PANTALLA DE BIENVENIDA / APERTURA INTERACTIVA -->
+  <div id="intro-overlay" class="px-5">
+    <div class="w-full max-w-sm text-center soft-card rounded-[2rem] p-7 sm:p-8 relative overflow-hidden">
+      <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-babyBlue/15 blur-xl"></div>
+      <div class="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-babyPink/15 blur-xl"></div>
+
+      <!-- Osito tierno SVG -->
+      <div class="mx-auto w-36 h-36 mb-3 animate-float-slow">
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-sm" fill="none">
+          <!-- Orejas -->
+          <circle cx="52" cy="54" r="21" fill="#C8874B" stroke="#7A4F2B" stroke-width="3"/>
+          <circle cx="52" cy="54" r="11" fill="#E9B899"/>
+          <circle cx="128" cy="54" r="21" fill="#C8874B" stroke="#7A4F2B" stroke-width="3"/>
+          <circle cx="128" cy="54" r="11" fill="#E9B899"/>
+          <!-- Cuerpo -->
+          <ellipse cx="90" cy="134" rx="38" ry="30" fill="#C8874B" stroke="#7A4F2B" stroke-width="3"/>
+          <ellipse cx="90" cy="136" rx="22" ry="18" fill="#EEDBC8"/>
+          <!-- Brazos -->
+          <ellipse cx="52" cy="126" rx="15" ry="11" transform="rotate(-25 52 126)" fill="#C8874B" stroke="#7A4F2B" stroke-width="3"/>
+          <ellipse cx="128" cy="126" rx="15" ry="11" transform="rotate(25 128 126)" fill="#C8874B" stroke="#7A4F2B" stroke-width="3"/>
+          <!-- Cabeza -->
+          <circle cx="90" cy="86" r="42" fill="#D09255" stroke="#7A4F2B" stroke-width="3"/>
+          <!-- Mechón -->
+          <path d="M84 44 C86 35, 94 35, 96 44" fill="#D09255" stroke="#7A4F2B" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Ojos -->
+          <circle cx="74" cy="82" r="4.2" fill="#4A3728"/>
+          <circle cx="75.5" cy="80.5" r="1.4" fill="#FFF"/>
+          <circle cx="106" cy="82" r="4.2" fill="#4A3728"/>
+          <circle cx="107.5" cy="80.5" r="1.4" fill="#FFF"/>
+          <!-- Mejillas -->
+          <ellipse cx="64" cy="94" rx="7" ry="4.5" fill="#E89E96" opacity="0.7"/>
+          <ellipse cx="116" cy="94" rx="7" ry="4.5" fill="#E89E96" opacity="0.7"/>
+          <!-- Hocico -->
+          <ellipse cx="90" cy="97" rx="15" ry="11" fill="#F6E5D4"/>
+          <ellipse cx="90" cy="92" rx="6" ry="4.2" fill="#7A4F2B"/>
+          <path d="M83 100 Q90 106 97 100" stroke="#7A4F2B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <!-- Moño neutro -->
+          <path d="M75 117 L90 124 L75 131 Z" fill="#C8AD90" stroke="#7A4F2B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M105 117 L90 124 L105 131 Z" fill="#C8AD90" stroke="#7A4F2B" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="90" cy="124" r="4" fill="#EEDBC8" stroke="#7A4F2B" stroke-width="1.8"/>
+          <!-- Corazoncito flotando -->
+          <path d="M90 22 C86 14 75 16 78 24 C80 29 90 35 90 35 C90 35 100 29 102 24 C105 16 94 14 90 22Z" fill="#D98AA8" opacity="0.9"/>
+        </svg>
+      </div>
+
+      <p class="font-display text-xs uppercase tracking-[0.22em] text-caramel font-semibold mb-1">
+        Tienes una invitación muy especial
+      </p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-coffeeDark mb-3">
+        ¡Un gran secreto está por revelarse!
+      </h1>
+      <p class="text-sm text-coffee/85 mb-6 leading-relaxed">
+        Toca el botón para descubrir los detalles y votar por tu equipo favorito.
+      </p>
+
+      <button
+        id="open-btn"
+        class="w-full py-3.5 px-6 rounded-2xl bg-coffee hover:bg-coffeeDark active:scale-95 text-cream font-display font-semibold text-lg shadow-lg shadow-coffee/25 transition-all duration-300 flex items-center justify-center gap-2 animate-pulse-soft"
+      >
+        <span>Abrir Invitación</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="relative z-10 w-full max-w-md mx-auto px-4 py-8 sm:py-12 space-y-8">
+
+    <!-- 2. ENCABEZADO PRINCIPAL -->
+    <section class="text-center reveal visible">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-sand/40 text-xs font-display font-semibold tracking-wider uppercase text-coffee mb-4 shadow-sm">
+        <span>✨</span>
+        <span>Revelación de Género</span>
+        <span>✨</span>
+      </div>
+
+      <h2 class="font-display text-4xl sm:text-[2.65rem] font-bold leading-tight mb-2 sticker-text">
+        <span class="text-babyBlue">¿Será Niño</span>
+        <span class="text-coffee block text-2xl sm:text-3xl my-0.5 font-medium">o</span>
+        <span class="text-babyPink">¿Será Niña?</span>
+      </h2>
+
+      <!-- Ilustración SVG de dos ositos con globos de corazón -->
+      <div class="relative flex items-end justify-center gap-3 sm:gap-5 my-4 px-2">
+        <!-- Osito Niño (Azul) -->
+        <div class="w-36 sm:w-40 animate-sway">
+          <svg viewBox="0 0 180 230" class="w-full h-auto drop-shadow-sm" fill="none">
+            <!-- Cuerdas de globos -->
+            <path d="M98 82 Q92 108 122 142" stroke="#C8AD90" stroke-width="1.8" fill="none"/>
+            <path d="M138 74 Q130 108 122 142" stroke="#C8AD90" stroke-width="1.8" fill="none"/>
+            <!-- Globo redondo azul -->
+            <ellipse cx="96" cy="54" rx="22" ry="26" fill="#6BA8B8" stroke="#4F8796" stroke-width="2"/>
+            <ellipse cx="89" cy="44" rx="5" ry="9" transform="rotate(-20 89 44)" fill="#FFFFFF" opacity="0.4"/>
+            <polygon points="94,80 99,80 96.5,84" fill="#6BA8B8"/>
+            <!-- Globo corazón azul -->
+            <path d="M138 40 C131 28 115 32 119 46 C122 57 138 69 138 69 C138 69 154 57 157 46 C161 32 145 28 138 40Z" fill="#7FB8C7" stroke="#4F8796" stroke-width="2"/>
+            <path d="M128 38 Q125 42 127 47" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+            <!-- Orejas osito -->
+            <circle cx="48" cy="112" r="16" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <circle cx="48" cy="112" r="8" fill="#E9B899"/>
+            <circle cx="106" cy="112" r="16" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <circle cx="106" cy="112" r="8" fill="#E9B899"/>
+            <!-- Cuerpo -->
+            <ellipse cx="77" cy="182" rx="30" ry="26" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <!-- Pañal/overol azul -->
+            <path d="M49 180 C49 202 105 202 105 180 L98 168 L56 168 Z" fill="#6BA8B8" stroke="#4F8796" stroke-width="2"/>
+            <ellipse cx="77" cy="176" rx="14" ry="9" fill="#FFFFFF" opacity="0.9"/>
+            <!-- Patas -->
+            <ellipse cx="52" cy="204" rx="12" ry="15" transform="rotate(20 52 204)" fill="#D09255" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="52" cy="205" rx="6" ry="8" transform="rotate(20 52 205)" fill="#E9B899"/>
+            <ellipse cx="102" cy="204" rx="12" ry="15" transform="rotate(-20 102 204)" fill="#D09255" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="102" cy="205" rx="6" ry="8" transform="rotate(-20 102 205)" fill="#E9B899"/>
+            <!-- Brazos -->
+            <ellipse cx="43" cy="170" rx="12" ry="8" transform="rotate(-35 43 170)" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="114" cy="158" rx="13" ry="8.5" transform="rotate(-30 114 158)" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+            <!-- Cabeza -->
+            <circle cx="77" cy="136" r="32" fill="#D09255" stroke="#7A4F2B" stroke-width="2.6"/>
+            <circle cx="65" cy="133" r="3.4" fill="#4A3728"/>
+            <circle cx="89" cy="133" r="3.4" fill="#4A3728"/>
+            <ellipse cx="57" cy="143" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+            <ellipse cx="97" cy="143" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+            <ellipse cx="77" cy="144" rx="12" ry="8.5" fill="#F6E5D4"/>
+            <ellipse cx="77" cy="140" rx="4.8" ry="3.4" fill="#7A4F2B"/>
+            <path d="M72 146 Q77 151 82 146" stroke="#7A4F2B" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+
+        <!-- Osita Niña (Rosa) -->
+        <div class="w-36 sm:w-40 animate-sway" style="animation-delay: 0.7s">
+          <svg viewBox="0 0 180 230" class="w-full h-auto drop-shadow-sm" fill="none">
+            <!-- Cuerdas de globos -->
+            <path d="M44 74 Q50 108 58 142" stroke="#C8AD90" stroke-width="1.8" fill="none"/>
+            <path d="M82 82 Q76 110 58 142" stroke="#C8AD90" stroke-width="1.8" fill="none"/>
+            <!-- Globo corazón rosa -->
+            <path d="M44 40 C37 28 21 32 25 46 C28 57 44 69 44 69 C44 69 60 57 63 46 C67 32 51 28 44 40Z" fill="#DF9BB5" stroke="#B66B88" stroke-width="2"/>
+            <path d="M34 38 Q31 42 33 47" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+            <!-- Globo redondo rosa -->
+            <ellipse cx="82" cy="54" rx="22" ry="26" fill="#D98AA8" stroke="#B66B88" stroke-width="2"/>
+            <ellipse cx="75" cy="44" rx="5" ry="9" transform="rotate(-20 75 44)" fill="#FFFFFF" opacity="0.4"/>
+            <polygon points="80,80 85,80 82.5,84" fill="#D98AA8"/>
+            <!-- Orejas osita -->
+            <circle cx="74" cy="112" r="16" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <circle cx="74" cy="112" r="8" fill="#E9B899"/>
+            <circle cx="132" cy="112" r="16" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <circle cx="132" cy="112" r="8" fill="#E9B899"/>
+            <!-- Cuerpo -->
+            <ellipse cx="103" cy="182" rx="30" ry="26" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.6"/>
+            <!-- Vestido / pañal rosa -->
+            <path d="M75 180 C75 202 131 202 131 180 L124 168 L82 168 Z" fill="#D98AA8" stroke="#B66B88" stroke-width="2"/>
+            <ellipse cx="103" cy="176" rx="14" ry="9" fill="#FFFFFF" opacity="0.9"/>
+            <!-- Patas -->
+            <ellipse cx="78" cy="204" rx="12" ry="15" transform="rotate(20 78 204)" fill="#D09255" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="78" cy="205" rx="6" ry="8" transform="rotate(20 78 205)" fill="#E9B899"/>
+            <ellipse cx="128" cy="204" rx="12" ry="15" transform="rotate(-20 128 204)" fill="#D09255" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="128" cy="205" rx="6" ry="8" transform="rotate(-20 128 205)" fill="#E9B899"/>
+            <!-- Brazos -->
+            <ellipse cx="66" cy="158" rx="13" ry="8.5" transform="rotate(30 66 158)" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+            <ellipse cx="137" cy="170" rx="12" ry="8" transform="rotate(35 137 170)" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+            <!-- Cabeza -->
+            <circle cx="103" cy="136" r="32" fill="#D09255" stroke="#7A4F2B" stroke-width="2.6"/>
+            <!-- Moñito rosa en la oreja -->
+            <circle cx="122" cy="108" r="4" fill="#D98AA8" stroke="#B66B88" stroke-width="1.5"/>
+            <path d="M122 108 L113 102 L113 114 Z" fill="#E8AFC4" stroke="#B66B88" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M122 108 L131 102 L131 114 Z" fill="#E8AFC4" stroke="#B66B88" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="91" cy="133" r="3.4" fill="#4A3728"/>
+            <circle cx="115" cy="133" r="3.4" fill="#4A3728"/>
+            <ellipse cx="83" cy="143" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+            <ellipse cx="123" cy="143" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+            <ellipse cx="103" cy="144" rx="12" ry="8.5" fill="#F6E5D4"/>
+            <ellipse cx="103" cy="140" rx="4.8" ry="3.4" fill="#7A4F2B"/>
+            <path d="M98 146 Q103 151 108 146" stroke="#7A4F2B" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="soft-card rounded-3xl p-5 mt-2">
+        <p class="font-display text-xl font-bold text-coffee mb-1">¡Qué emoción!</p>
+        <p class="text-sm sm:text-base text-coffeeDark/90 leading-relaxed font-semibold">
+          Te invitamos a revelar el misterio más importante de nuestras vidas.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. RELOJ DE CUENTA REGRESIVA EN VIVO -->
+    <section class="soft-card rounded-[2rem] p-6 text-center reveal">
+      <p class="font-display text-xs uppercase tracking-[0.2em] text-caramel font-bold mb-1">
+        Cuenta Regresiva
+      </p>
+      <h3 class="font-display text-xl font-bold text-coffeeDark mb-5">
+        Faltan para la gran revelación
+      </h3>
+
+      <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-3">
+        <!-- Días -->
+        <div class="bg-cream rounded-2xl py-3.5 px-1 border border-sand/50 shadow-inner">
+          <div id="cd-days" class="font-display text-3xl sm:text-4xl font-bold text-coffee leading-none">00</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-sand mt-1.5">Días</div>
+        </div>
+        <!-- Horas -->
+        <div class="bg-cream rounded-2xl py-3.5 px-1 border border-sand/50 shadow-inner">
+          <div id="cd-hours" class="font-display text-3xl sm:text-4xl font-bold text-coffee leading-none">00</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-sand mt-1.5">Horas</div>
+        </div>
+        <!-- Minutos -->
+        <div class="bg-cream rounded-2xl py-3.5 px-1 border border-sand/50 shadow-inner">
+          <div id="cd-minutes" class="font-display text-3xl sm:text-4xl font-bold text-coffee leading-none">00</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-sand mt-1.5">Minutos</div>
+        </div>
+        <!-- Segundos -->
+        <div class="bg-cream rounded-2xl py-3.5 px-1 border border-caramel/50 shadow-inner">
+          <div id="cd-seconds" class="font-display text-3xl sm:text-4xl font-bold text-caramel leading-none">00</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-caramel mt-1.5">Seg.</div>
+        </div>
+      </div>
+
+      <div id="countdown-done" class="hidden py-4 px-4 rounded-2xl bg-cream border border-sand/50 mt-2">
+        <p class="font-display text-2xl font-bold text-coffee">¡Hoy es el gran día! 🎉</p>
+      </div>
+
+      <p class="text-xs text-coffee/75 mt-4 font-semibold">
+        Sábado 06 de Febrero de 2027 · 3:00 PM (Hora Colombia)
+      </p>
+    </section>
+
+    <!-- 4. DETALLES DEL EVENTO -->
+    <section class="soft-card rounded-[2rem] p-6 space-y-6 reveal">
+      <!-- ¿Cuándo? -->
+      <div class="text-center">
+        <div class="w-11 h-11 mx-auto mb-2 rounded-2xl bg-cream flex items-center justify-center border border-sand/40 text-coffee shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </div>
+        <h3 class="font-display text-lg font-bold text-coffee uppercase tracking-wide">¿Cuándo?</h3>
+        <p class="font-display text-xl font-bold text-coffeeDark mt-0.5">Sábado 06 de Febrero de 2027</p>
+        <span class="inline-block mt-2 px-4 py-1 rounded-full bg-cream border border-sand/50 font-display font-semibold text-coffee text-sm">
+          3:00 PM
+        </span>
+      </div>
+
+      <div class="h-px w-2/3 mx-auto bg-sand/35"></div>
+
+      <!-- ¿Dónde? -->
+      <div class="text-center">
+        <div class="w-11 h-11 mx-auto mb-2 rounded-2xl bg-cream flex items-center justify-center border border-sand/40 text-coffee shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-lg font-bold text-coffee uppercase tracking-wide">¿Dónde?</h3>
+        <p class="font-display text-lg font-bold text-coffeeDark mt-0.5">Cra 57a # 200 - 42</p>
+        <p class="text-sm font-semibold text-coffee/85 mb-3">Conjunto Lirio</p>
+
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=Cra+57a+%23+200+-+42+Conjunto+Lirio+Bogota+Colombia"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-cream hover:bg-creamDark border border-sand/60 text-coffeeDark font-display font-semibold text-sm transition-all active:scale-95 shadow-sm"
+        >
+          <svg class="w-4 h-4 text-coffee" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+          </svg>
+          Ver en Google Maps
+        </a>
+      </div>
+
+      <div class="h-px w-2/3 mx-auto bg-sand/35"></div>
+
+      <!-- Dress Code -->
+      <div class="text-center">
+        <h3 class="font-display text-lg font-bold text-coffee uppercase tracking-wide mb-1">Dress Code</h3>
+        <p class="text-sm font-semibold text-coffeeDark/90 mb-3">Tonos tierra, beige, café o blanco</p>
+        <div class="flex items-center justify-center gap-3">
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-[#FFFFFF] border border-sand/70 shadow-sm"></span>
+            <span class="text-[10px] font-bold text-coffee/75">Blanco</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-[#EFE5D8] border border-sand/60 shadow-sm"></span>
+            <span class="text-[10px] font-bold text-coffee/75">Beige</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-[#C8AD90] border border-coffee/20 shadow-sm"></span>
+            <span class="text-[10px] font-bold text-coffee/75">Arena</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-[#C89463] border border-coffee/20 shadow-sm"></span>
+            <span class="text-[10px] font-bold text-coffee/75">Caramelo</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full bg-[#7A4F2B] border border-coffeeDark/30 shadow-sm"></span>
+            <span class="text-[10px] font-bold text-coffee/75">Café</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DINÁMICA INTERACTIVA DE VOTACIÓN -->
+    <section class="soft-card rounded-[2rem] p-6 text-center reveal">
+      <p class="font-display text-xs uppercase tracking-[0.2em] text-caramel font-bold mb-1">
+        ¡Haz tu apuesta!
+      </p>
+      <h3 class="font-display text-2xl font-bold text-coffeeDark mb-2">
+        ¿De qué equipo eres?
+      </h3>
+      <p class="text-sm text-coffee/85 mb-5">
+        Toca tu equipo favorito para registrar tu voto antes de la gran sorpresa.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <!-- Botón Team Niño -->
+        <button
+          id="vote-boy"
+          onclick="castVote('nino')"
+          class="group rounded-2xl p-4 bg-white border-2 border-babyBlue/40 hover:border-babyBlue hover:bg-babyBlue/10 active:scale-95 transition-all duration-300 shadow-sm flex flex-col items-center gap-1.5"
+        >
+          <span class="text-3xl group-hover:scale-110 transition-transform">💙</span>
+          <span class="font-display font-bold text-babyBlue text-lg">Team Niño</span>
+          <span class="text-[11px] font-semibold text-coffee/70">¡Yo digo que es niño!</span>
+        </button>
+
+        <!-- Botón Team Niña -->
+        <button
+          id="vote-girl"
+          onclick="castVote('nina')"
+          class="group rounded-2xl p-4 bg-white border-2 border-babyPink/40 hover:border-babyPink hover:bg-babyPink/10 active:scale-95 transition-all duration-300 shadow-sm flex flex-col items-center gap-1.5"
+        >
+          <span class="text-3xl group-hover:scale-110 transition-transform">💗</span>
+          <span class="font-display font-bold text-babyPink text-lg">Team Niña</span>
+          <span class="text-[11px] font-semibold text-coffee/70">¡Yo digo que es niña!</span>
+        </button>
+      </div>
+
+      <!-- Resultado de votación -->
+      <div id="vote-results" class="hidden pt-2">
+        <div class="w-full h-4 rounded-full bg-creamDark overflow-hidden flex shadow-inner mb-2">
+          <div id="bar-boy" class="h-full bg-babyBlue transition-all duration-700" style="width: 50%"></div>
+          <div id="bar-girl" class="h-full bg-babyPink transition-all duration-700" style="width: 50%"></div>
+        </div>
+        <div class="flex justify-between text-xs font-display font-bold mb-3 px-1">
+          <span id="pct-boy" class="text-babyBlue">Niño 50%</span>
+          <span id="pct-girl" class="text-babyPink">Niña 50%</span>
+        </div>
+        <p id="vote-message" class="text-sm font-bold text-coffee bg-cream rounded-2xl py-2.5 px-4 border border-sand/40">
+          ¡Gracias por tu voto! Prepárate para la sorpresa
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. SECCIÓN FINAL "¡TE ESPERAMOS!" -->
+    <section class="soft-card rounded-[2rem] p-6 sm:p-7 text-center reveal relative overflow-hidden">
+      <!-- Osito durmiendo sobre la luna creciente SVG -->
+      <div class="mx-auto w-48 sm:w-56 mb-2 animate-float-slow">
+        <svg viewBox="0 0 240 200" class="w-full h-auto drop-shadow-sm" fill="none">
+          <!-- Estrellitas alrededor -->
+          <path d="M40 34l3 6.5L50 42l-5 4.8 1.2 7.2L40 50.5 33.8 54 35 46.8 30 42l7-1.5L40 34z" fill="#D9C3A3"/>
+          <path d="M204 52l2.5 5 5.5 1-4 3.8 1 5.6-5-2.7-5 2.7 1-5.6-4-3.8 5.5-1 2.5-5z" fill="#D9C3A3"/>
+          <!-- Corazones flotantes azul y rosa -->
+          <path d="M96 46 C91 36 78 39 81 50 C84 58 96 66 96 66 C96 66 108 58 111 50 C114 39 101 36 96 46Z" fill="#DF9BB5" opacity="0.92"/>
+          <path d="M126 52 C121 43 109 45 112 55 C115 63 126 70 126 70 C126 70 137 63 140 55 C143 45 131 43 126 52Z" fill="#6BA8B8" opacity="0.92"/>
+          <!-- Luna creciente -->
+          <path d="M148 26 C188 46 202 98 180 138 C158 178 106 192 66 170 C54 163 44 154 36 144 C76 160 122 146 144 108 C160 80 160 50 148 26Z" fill="#F2D29B" stroke="#D3A96A" stroke-width="2.2"/>
+          <!-- Carita dormida de la luna -->
+          <path d="M158 98 Q164 104 170 98" stroke="#8C6239" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="163" cy="110" r="4.5" fill="#E6A980" opacity="0.55"/>
+          <path d="M154 114 Q158 119 162 116" stroke="#8C6239" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Osito durmiendo -->
+          <!-- Orejas -->
+          <circle cx="76" cy="96" r="15" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+          <circle cx="76" cy="96" r="7.5" fill="#E9B899"/>
+          <circle cx="122" cy="96" r="15" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+          <circle cx="122" cy="96" r="7.5" fill="#E9B899"/>
+          <!-- Cuerpo -->
+          <ellipse cx="99" cy="150" rx="28" ry="22" fill="#C8874B" stroke="#7A4F2B" stroke-width="2.4"/>
+          <!-- Piernitas -->
+          <ellipse cx="83" cy="172" rx="9" ry="12" fill="#D09255" stroke="#7A4F2B" stroke-width="2.2"/>
+          <ellipse cx="115" cy="172" rx="9" ry="12" fill="#D09255" stroke="#7A4F2B" stroke-width="2.2"/>
+          <!-- Cabeza -->
+          <circle cx="99" cy="118" r="28" fill="#D09255" stroke="#7A4F2B" stroke-width="2.4"/>
+          <!-- Ojitos cerrados -->
+          <path d="M84 115 Q89 120 94 115" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path d="M104 115 Q109 120 114 115" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <!-- Mejillas -->
+          <ellipse cx="81" cy="124" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+          <ellipse cx="117" cy="124" rx="5.5" ry="3.5" fill="#E89E96" opacity="0.75"/>
+          <!-- Hocico -->
+          <ellipse cx="99" cy="127" rx="11" ry="8" fill="#F6E5D4"/>
+          <ellipse cx="99" cy="123" rx="4.5" ry="3.2" fill="#7A4F2B"/>
+          <path d="M94 129 Q99 133 104 129" stroke="#7A4F2B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Moño beige -->
+          <path d="M87 143 L99 149 L87 155 Z" fill="#C8AD90" stroke="#7A4F2B" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M111 143 L99 149 L111 155 Z" fill="#C8AD90" stroke="#7A4F2B" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="99" cy="149" r="3.2" fill="#EEDBC8" stroke="#7A4F2B" stroke-width="1.6"/>
+        </svg>
+      </div>
+
+      <h3 class="font-display text-3xl font-bold text-coffee sticker-text mb-1">
+        ¡TE ESPERAMOS!
+      </h3>
+      <p class="text-sm text-coffee/85 font-semibold mb-5">
+        Por favor confirma tu asistencia por WhatsApp
+      </p>
+
+      <div class="space-y-3">
+        <!-- WhatsApp 1 -->
+        <button
+          onclick="confirmWhatsApp('573196890792')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-[#6B8E6E] hover:bg-[#5A7B5D] text-white font-display font-semibold text-base shadow-md transition-all active:scale-95 flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.14h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c0 4.54-3.7 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>
+          </svg>
+          <span>Confirmar al 319 689 0792</span>
+        </button>
+
+        <!-- WhatsApp 2 -->
+        <button
+          onclick="confirmWhatsApp('573205616356')"
+          class="w-full py-3.5 px-5 rounded-2xl bg-[#6B8E6E] hover:bg-[#5A7B5D] text-white font-display font-semibold text-base shadow-md transition-all active:scale-95 flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.14h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c0 4.54-3.7 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>
+          </svg>
+          <span>Confirmar al 320 561 6356</span>
+        </button>
+
+        <!-- Agregar al Calendario (Google Calendar) -->
+        <a
+          href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Revelaci%C3%B3n+de+G%C3%A9nero+%C2%BFNi%C3%B1o+o+Ni%C3%B1a%3F&dates=20270206T200000Z/20270206T230000Z&details=Acomp%C3%A1%C3%B1anos+a+revelar+el+misterio+m%C3%A1s+importante+de+nuestras+vidas.+Dress+code%3A+tonos+tierra%2C+beige%2C+caf%C3%A9+o+blanco.&location=Cra+57a+%23+200+-+42%2C+Conjunto+Lirio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3 px-5 rounded-2xl bg-cream hover:bg-creamDark border border-sand/60 text-coffeeDark font-display font-semibold text-sm shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4 text-coffee" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" />
+          </svg>
+          <span>Agregar al Calendario</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="text-center pb-6 pt-1 text-xs text-coffee/65 font-semibold">
+      Con todo nuestro amor · ¡Nos vemos muy pronto! 🧸✨
+    </footer>
+  </main>
+
+  <script>
+    // =========================================
+    // 1. Confeti / estrellitas suaves en Canvas
+    // =========================================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(colors, count = 75) {
+      const originX = canvas.width / 2;
+      const originY = canvas.height * 0.4;
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        particles.push({
+          x: originX + (Math.random() - 0.5) * 80,
+          y: originY + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.01,
+          shape: Math.random() > 0.4 ? 'circle' : 'rect',
+        });
+      }
+
+      if (!animationId) {
+        updateConfetti();
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18; // gravedad suave
+        p.rotation += p.vRot;
+        p.life -= p.decay;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        }
+        ctx.restore();
+      });
+
+      particles = particles.filter((p) => p.life > 0);
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(updateConfetti);
+      } else {
+        animationId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================
+    // 2. Apertura de la invitación
+    // =========================================
+    const introOverlay = document.getElementById('intro-overlay');
+    const openBtn = document.getElementById('open-btn');
+
+    openBtn.addEventListener('click', () => {
+      introOverlay.classList.add('opened');
+      launchConfetti(['#C8AD90', '#C89463', '#EFE5D8', '#D9C3A3', '#6BA8B8', '#D98AA8'], 90);
+    });
+
+    // =========================================
+    // 3. Reloj de Cuenta Regresiva EN VIVO
+    // Fecha exacta: Sábado 6 de Febrero de 2027, 3:00 PM (GMT-5 Colombia)
+    // =========================================
+    const targetDate = new Date('2027-02-06T15:00:00-05:00').getTime();
+    const elDays = document.getElementById('cd-days');
+    const elHours = document.getElementById('cd-hours');
+    const elMinutes = document.getElementById('cd-minutes');
+    const elSeconds = document.getElementById('cd-seconds');
+    const gridEl = document.getElementById('countdown-grid');
+    const doneEl = document.getElementById('countdown-done');
+
+    function pad(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        gridEl.classList.add('hidden');
+        doneEl.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      elDays.textContent = pad(days);
+      elHours.textContent = pad(hours);
+      elMinutes.textContent = pad(minutes);
+      elSeconds.textContent = pad(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // =========================================
+    // 4. Dinámica de Votación (localStorage)
+    // =========================================
+    const VOTE_KEY = 'gender_reveal_vote_2027';
+    let currentVote = localStorage.getItem(VOTE_KEY) || null;
+
+    function renderVoteUI(vote) {
+      const btnBoy = document.getElementById('vote-boy');
+      const btnGirl = document.getElementById('vote-girl');
+      const results = document.getElementById('vote-results');
+      const barBoy = document.getElementById('bar-boy');
+      const barGirl = document.getElementById('bar-girl');
+      const pctBoy = document.getElementById('pct-boy');
+      const pctGirl = document.getElementById('pct-girl');
+      const msg = document.getElementById('vote-message');
+
+      btnBoy.classList.remove('ring-4', 'ring-babyBlue/40', 'bg-babyBlue/10');
+      btnGirl.classList.remove('ring-4', 'ring-babyPink/40', 'bg-babyPink/10');
+
+      if (!vote) return;
+
+      results.classList.remove('hidden');
+
+      if (vote === 'nino') {
+        btnBoy.classList.add('ring-4', 'ring-babyBlue/40', 'bg-babyBlue/10');
+        barBoy.style.width = '56%';
+        barGirl.style.width = '44%';
+        pctBoy.textContent = 'Team Niño 56%';
+        pctGirl.textContent = 'Team Niña 44%';
+        msg.textContent = '¡Gracias por tu voto (Team Niño 💙)! Prepárate para la sorpresa';
+      } else {
+        btnGirl.classList.add('ring-4', 'ring-babyPink/40', 'bg-babyPink/10');
+        barBoy.style.width = '44%';
+        barGirl.style.width = '56%';
+        pctBoy.textContent = 'Team Niño 44%';
+        pctGirl.textContent = 'Team Niña 56%';
+        msg.textContent = '¡Gracias por tu voto (Team Niña 💗)! Prepárate para la sorpresa';
+      }
+    }
+
+    function castVote(team) {
+      currentVote = team;
+      localStorage.setItem(VOTE_KEY, team);
+      renderVoteUI(team);
+
+      if (team === 'nino') {
+        launchConfetti(['#6BA8B8', '#98CAD6', '#EFE5D8', '#C8AD90'], 65);
+      } else {
+        launchConfetti(['#D98AA8', '#EAB7CA', '#EFE5D8', '#C8AD90'], 65);
+      }
+    }
+
+    // Mostrar voto previo si ya existe
+    if (currentVote) {
+      renderVoteUI(currentVote);
+    }
+
+    // =========================================
+    // 5. Confirmación por WhatsApp con voto incluido
+    // =========================================
+    function confirmWhatsApp(phone) {
+      const voteText =
+        currentVote === 'nino'
+          ? ' Mi voto es Team Niño 💙.'
+          : currentVote === 'nina'
+          ? ' Mi voto es Team Niña 💗.'
+          : '';
+      const text = encodeURIComponent(
+        `¡Hola! Confirmo mi asistencia a la Revelación de Género el sábado 6 de febrero de 2027 a las 3:00 PM.${voteText} ¡Qué emoción!`
+      );
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================
+    // 6. Animación suave al hacer scroll
+    // =========================================
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
