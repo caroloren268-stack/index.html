@@ -705,8 +705,7 @@
     // =========================================
     // 3. Dinámica de Votación (Google Sheets + localStorage)
     // =========================================
-    // 👇 PEGA TU URL DE APPS SCRIPT AQUÍ DENTRO DE LAS COMILLAS 👇
-    const SHEET_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbze1J-XLN7pYF9rdgiBghLIFYPCt7ve1cT-ke7269jzY6-1fwpyZAR5_xntdFM-UJ5d/exec';
     const VOTE_KEY = 'gender_reveal_vote_2027';
     let currentVote = localStorage.getItem(VOTE_KEY) || null;
 
@@ -758,12 +757,12 @@
       localStorage.setItem(VOTE_KEY, team);
       renderVoteUI(team);
 
-      // Envía fecha, nombre y equipo a Google Sheets
-      if (SHEET_URL && SHEET_URL !== 'https://script.google.com/macros/s/AKfycbze1J-XLN7pYF9rdgiBghLIFYPCt7ve1cT-ke7269jzY6-1fwpyZAR5_xntdFM-UJ5d/exec') {
+      // Envía fecha, nombre y equipo a Google Sheets usando text/plain para evitar bloqueos CORS
+      if (SHEET_URL) {
         fetch(SHEET_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             nombre: guestName,
             equipo: team === 'nino' ? 'Team Niño (pañales)' : 'Team Niña (pañitos)'
